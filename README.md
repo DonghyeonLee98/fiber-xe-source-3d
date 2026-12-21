@@ -2,7 +2,7 @@
 
 **Calculated layout, not yet built or measured.**
 
-Open the viewer: https://donghyeonlee98.github.io/fiber-xe-source-3d/
+Open the viewer: https://donghyeonlee98.github.io/fiber-xe-source-3d/ (Korean: https://donghyeonlee98.github.io/fiber-xe-source-3d/?lang=ko, or the EN / Korean button at the top right)
 
 ## What is shown
 

@@ -21,6 +21,22 @@
   const EXU = 30;          // explode unit (mm) at slider = 1
   const $ = (id) => document.getElementById(id);
 
+  // language: default English; ?lang=ko or #ko opens Korean; the choice is kept in localStorage
+  let LANG = 'en', KO = null;
+  try { LANG = localStorage.getItem('xe3d_lang') || 'en'; } catch (e) { /* private mode */ }
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('lang') === 'ko' || /(^#|[#&])ko($|&)/.test(location.hash)) LANG = 'ko';
+  if (qs.get('lang') === 'en') LANG = 'en';
+  const ko = () => LANG === 'ko' && KO;
+  const T = (k, en) => (ko() && KO.ui[k] !== undefined ? KO.ui[k] : en);
+  const TK = (k, en) => (ko() && KO.keys[k] !== undefined ? KO.keys[k] : en);
+  const pName = (p) => (ko() ? KO.parts[p.id][0] : p.name);
+  const pDims = (p) => (ko() ? KO.parts[p.id][1] : p.dims);
+  const pPn = (pn) => (ko() && KO.pn && KO.pn[pn] ? KO.pn[pn] : pn);
+  const EN = {};
+  document.querySelectorAll('[data-i18n]').forEach((e) => { EN[e.dataset.i18n] = e.innerHTML; });
+  const EN_TITLE = document.title;
+
   const canvas = $('c');
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -83,7 +99,7 @@
     return mat;
   }
 
-  function badge(src) { const [cls, txt] = SRC[src] || ['assumed', src]; return `<span class="b ${cls}">${txt}</span>`; }
+  function badge(src) { const [cls, txt] = SRC[src] || ['assumed', src]; return `<span class="b ${cls}">${T('s_' + src, txt)}</span>`; }
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
 
   function select(id) {
@@ -97,9 +113,10 @@
     const el = document.querySelector(`.item[data-id="${id}"]`);
     if (el) { el.classList.add('sel'); }
     const b = p.bbox, sz = [b[3] - b[0], b[4] - b[1], b[5] - b[2]].map((v) => v.toFixed(1)).join(' x ');
-    info.innerHTML = `<h2>${esc(p.name)}</h2>` + (p.pn ? `<div class="pn">${esc(p.pn)}</div>` : '') +
-      `<div style="margin:4px 0">${badge(p.src)}</div><div>${esc(p.dims)}</div>` +
-      `<div style="color:#5b6773;margin-top:4px">Bounding box (x, y, z): ${sz} mm</div>`;
+    const pn = (p.pn === 'sample' || p.pn === 'custom' || p.pn === 'existing lab table') ? '' : p.pn;
+    info.innerHTML = `<h2>${esc(pName(p))}</h2>` + (pn ? `<div class="pn">${esc(pPn(pn))}</div>` : '') +
+      `<div style="margin:4px 0">${badge(p.src)}</div><div>${esc(pDims(p))}</div>` +
+      `<div style="color:#5b6773;margin-top:4px">${T('bbox', 'Bounding box (x, y, z)')}: ${sz} mm</div>`;
     info.classList.remove('hidden');
   }
 
@@ -109,12 +126,13 @@
     GROUPS.forEach(([g, title]) => {
       const ps = meta.parts.filter((p) => p.group === g);
       if (!ps.length) return;
-      html += `<h3>${title}</h3>`;
+      html += `<h3>${ko() ? KO.groups[g] : title}</h3>`;
       ps.forEach((p) => {
         const [cls] = SRC[p.src] || ['assumed'];
-        html += `<div class="item" data-id="${p.id}"><span class="nm">${esc(p.name)}` +
-          (p.pn && p.group !== 'beam' ? `<br><span class="pn2">${esc(p.pn)}</span>` : '') +
-          `</span><span class="b ${cls}">${cls === 'drawing' ? 'drawing' : cls}</span></div>`;
+        const pn = (p.pn === 'sample' || p.pn === 'custom' || p.pn === 'existing lab table') ? '' : p.pn;
+        html += `<div class="item${p.id === selected ? ' sel' : ''}" data-id="${p.id}"><span class="nm">${esc(pName(p))}` +
+          (pn && p.group !== 'beam' ? `<br><span class="pn2">${esc(pPn(pn))}</span>` : '') +
+          `</span><span class="b ${cls}">${T('b_' + cls, cls === 'approx' ? 'approx' : cls)}</span></div>`;
       });
     });
     list.innerHTML = html;
@@ -124,23 +142,24 @@
   function buildKeys() {
     const k = meta.key;
     const rows = [
-      ['Xe spot on sample', '&Oslash;15 mm'],
-      ['Lens S1 vertex to sample', k.S1_to_sample.toFixed(1) + ' mm'],
-      ['Working distance (from principal plane)', k.wd.toFixed(1) + ' mm'],
-      ['Bundle face to lens S2', k.ferrule_face_to_S2.toFixed(1) + ' mm'],
-      ['Bundle length (catalogue)', '1829 mm'],
-      ['Bundle route, smallest bend radius', k.bundle_rmin.toFixed(0) + ' mm (assumed route)'],
-      ['940 nm arm angle / working distance', k.angle_940 + '&deg; / 176 mm'],
-      ['940 fiber route, smallest bend radius', k.fiber_rmin.toFixed(0) + ' mm (assumed route)'],
-      ['Lamp axis / exit axis above table', k.axis_lamp.toFixed(0) + ' / ' + k.axis_exit.toFixed(0) + ' mm'],
-      ['81094 filter thickness', k.filter_thickness_assumed + ' mm (assumed)']];
+      [TK('spot', 'Xe spot on sample'), '&Oslash;15 mm'],
+      [TK('S1', 'Lens S1 vertex to sample'), k.S1_to_sample.toFixed(1) + ' mm'],
+      [TK('wd', 'Working distance (from principal plane)'), k.wd.toFixed(1) + ' mm'],
+      [TK('face', 'Bundle face to lens S2'), k.ferrule_face_to_S2.toFixed(1) + ' mm'],
+      [TK('blen', 'Bundle length (catalogue)'), '1829 mm'],
+      [TK('brmin', 'Bundle route, smallest bend radius'), k.bundle_rmin.toFixed(0) + ' mm ' + TK('route', '(assumed route)')],
+      [TK('a940', '940 nm arm angle / working distance'), k.angle_940 + '&deg; / 176 mm'],
+      [TK('frmin', '940 fiber route, smallest bend radius'), k.fiber_rmin.toFixed(0) + ' mm ' + TK('route', '(assumed route)')],
+      [TK('axes', 'Lamp axis / exit axis above table'), k.axis_lamp.toFixed(0) + ' / ' + k.axis_exit.toFixed(0) + ' mm'],
+      [TK('ft', '81094 filter thickness'), k.filter_thickness_assumed + ' mm ' + TK('assumed', '(assumed)')]];
     let h = '<table>' + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('') + '</table>';
     const cl = meta.clashes || [], bh = meta.beam_hits || [];
-    h += `<details class="checks"><summary>Checks: ${cl.length} solid contacts, all intended</summary>` +
-      '<p>Boolean common volume between every pair of solids with overlapping bounding boxes (tolerance 0.01 mm&sup3;).</p><table>' +
-      cl.map((c) => `<tr><td>${c.a} / ${c.b}</td><td>${c.volume_mm3} mm&sup3;</td></tr>`).join('') +
-      '</table><p>These are the bundle armour and fiber tube ends entering their ferrule / SMA sleeve (modelled joints). ' +
-      'Light paths cross only parts they are meant to pass through: ' + bh.map((c) => c.b).join(', ') + '.</p></details>';
+    const nm = (id) => esc(pName(byId[id]));
+    h += `<details class="checks"><summary>${TK('checks', 'Checks: {n} solid contacts, all intended').replace('{n}', cl.length)}</summary>` +
+      `<p>${TK('checks_p1', 'Boolean common volume between every pair of solids with overlapping bounding boxes (tolerance 0.01 mm&sup3;).')}</p><table>` +
+      cl.map((c) => `<tr><td>${nm(c.a)} / ${nm(c.b)}</td><td>${c.volume_mm3} mm&sup3;</td></tr>`).join('') +
+      `</table><p>${TK('checks_p2', 'These are the bundle armour and fiber tube ends entering their ferrule / SMA sleeve (modelled joints). Light paths cross only parts they are meant to pass through: ')}` +
+      bh.map((c) => nm(c.b)).join(', ') + '.</p></details>';
     $('keynums').innerHTML = h;
   }
 
@@ -154,10 +173,28 @@
       const ends = new THREE.Group();
       [a, b].forEach((p) => { const s = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), new THREE.MeshBasicMaterial({color: 0x20262e, depthTest: false})); s.position.copy(p); s.renderOrder = 10; ends.add(s); });
       scene.add(ends);
-      const div = document.createElement('div'); div.className = 'dl'; div.textContent = d.label; lab.appendChild(div);
-      dimObjs.push({line, ends, div, mid: a.clone().add(b).multiplyScalar(0.5)});
+      const div = document.createElement('div'); div.className = 'dl'; lab.appendChild(div);
+      dimObjs.push({line, ends, div, en: d.label, mid: a.clone().add(b).multiplyScalar(0.5)});
     });
   }
+
+  function applyLang() {
+    document.documentElement.lang = LANG === 'ko' && KO ? 'ko' : 'en';
+    document.title = T('doc_title', EN_TITLE);
+    document.querySelectorAll('[data-i18n]').forEach((e) => { e.innerHTML = T(e.dataset.i18n, EN[e.dataset.i18n]); });
+    document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('on', b.dataset.lang === (ko() ? 'ko' : 'en')));
+    if (!meta) return;
+    dimObjs.forEach((o, i) => { o.div.textContent = ko() ? KO.dims[i] : o.en; });
+    buildList(); buildKeys(); if (selected) select(selected);
+  }
+  document.querySelectorAll('#langs button').forEach((b) => b.addEventListener('click', () => {
+    LANG = b.dataset.lang;
+    try { localStorage.setItem('xe3d_lang', LANG); } catch (e) { /* ignore */ }
+    const u = new URL(location.href); u.searchParams.delete('lang');
+    u.hash = u.hash.replace(/(^#|&)ko(?=&|$)/, '$1').replace(/^#&/, '#');
+    history.replaceState(null, '', u.pathname + u.search + (u.hash === '#' ? '' : u.hash));
+    applyLang();
+  }));
 
   function applyState() {
     const xe = $('beamXe').checked, b9 = $('beam940').checked, sec = $('section').checked;
@@ -214,7 +251,8 @@
       const w = o.div.offsetWidth || 120, h = o.div.offsetHeight || 16;
       const box = [x - w / 2 - 3, y - h / 2 - 2, x + w / 2 + 3, y + h / 2 + 2];
       const free = !placed.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]);
-      const vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && free;
+      const inside = box[0] >= 0 && box[2] <= r.width && box[1] >= 0 && box[3] <= r.height;
+      const vis = v.z < 1 && inside && free;
       if (vis) placed.push(box);
       o.div.style.visibility = vis ? 'visible' : 'hidden';
       o.div.style.left = x + 'px'; o.div.style.top = y + 'px';
@@ -223,7 +261,10 @@
   }
 
   sizeAll(); setView('overview');
-  fetch('models/parts.json').then((r) => r.json()).then((m) => {
+  applyLang();
+  Promise.all([fetch('models/parts.json').then((r) => r.json()),
+    fetch('models/i18n_ko.json').then((r) => r.json()).catch(() => null)]).then(([m, k]) => {
+    KO = k; applyLang();
     meta = m; meta.parts.forEach((p) => { byId[p.id] = p; });
     new THREE.GLTFLoader().load('models/xe_fiber_source.glb', (gltf) => {
       gltf.scene.traverse((o) => {
@@ -237,7 +278,7 @@
         p.mesh = o; meshes.push(o);
       });
       meshes.forEach((o) => root.add(o));
-      buildList(); buildKeys(); buildDims();
+      buildDims(); applyLang();
       const hs = new URLSearchParams(location.hash.slice(1));
       if (hs.get('section') === '1') $('section').checked = true;
       if (hs.get('dims') === '0') $('dims').checked = false;
@@ -246,7 +287,7 @@
       applyState();
       if (hs.get('sel')) select(hs.get('sel'));
       $('loading').style.display = 'none';
-    }, undefined, (err) => { $('loading').textContent = 'Model failed to load: ' + err; });
+    }, undefined, (err) => { $('loading').textContent = T('fail', 'Model failed to load: ') + err; });
   });
   loop();
 })();

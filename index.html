@@ -8,38 +8,38 @@
 <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
-<div id="banner">Calculated layout, not yet built or measured. Dimensions from vendor drawings where marked; the rest is approximate or assumed.</div>
+<div id="banner"><span data-i18n="banner">Calculated layout, not yet built or measured. Dimensions from vendor drawings where marked; the rest is approximate or assumed.</span>
+  <span id="langs"><button data-lang="en">EN</button><button data-lang="ko">&#xD55C;&#xAD6D;&#xC5B4;</button></span></div>
 <div id="app">
   <div id="view"><canvas id="c"></canvas><div id="labels"></div>
     <div id="views">
-      <button data-view="overview">Overview</button>
-      <button data-view="top">Top</button>
-      <button data-view="source">Lamp side</button>
-      <button data-view="exit">Exit + sample</button>
+      <button data-view="overview" data-i18n="v_overview">Overview</button>
+      <button data-view="top" data-i18n="v_top">Top</button>
+      <button data-view="source" data-i18n="v_source">Lamp side</button>
+      <button data-view="exit" data-i18n="v_exit">Exit + sample</button>
     </div>
-    <div id="loading">Loading model...</div>
+    <div id="loading" data-i18n="loading">Loading model...</div>
   </div>
   <aside id="side">
-    <button id="toggleSide" aria-label="toggle panel">Parts</button>
     <div id="sideBody">
-      <h1>Fiber-coupled Xe light source</h1>
-      <p class="sub">Newport 66984-300XF-R1 (66902 housing, 6258 lamp) &rarr; 62020 + 81094 AM1.5G &rarr; 77776 &rarr; 77527 glass bundle (1829 mm) &rarr; Thorlabs AD11F + SM1L15 + ACL25416U-A &rarr; 15 mm spot. 940 nm boost: M940L3 &rarr; M107L02 &rarr; ACL25416U-B at 30&deg;.</p>
+      <h1 data-i18n="h1">Fiber-coupled Xe light source</h1>
+      <p class="sub" data-i18n="sub">Newport 66984-300XF-R1 (66902 housing, 6258 lamp) &rarr; 62020 + 81094 AM1.5G &rarr; 77776 &rarr; 77527 glass bundle (1829 mm) &rarr; Thorlabs AD11F + SM1L15 + ACL25416U-A &rarr; 15 mm spot. 940 nm boost: M940L3 &rarr; M107L02 &rarr; ACL25416U-B at 30&deg;.</p>
       <div class="ctrl">
-        <label><input type="checkbox" id="beamXe" checked> Xe light path</label>
-        <label><input type="checkbox" id="beam940" checked> 940 nm path</label>
-        <label><input type="checkbox" id="section"> Section (cut at the optical axes)</label>
-        <label><input type="checkbox" id="dims" checked> Dimensions</label>
-        <label class="row">Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
+        <label><input type="checkbox" id="beamXe" checked> <span data-i18n="c_xe">Xe light path</span></label>
+        <label><input type="checkbox" id="beam940" checked> <span data-i18n="c_940">940 nm path</span></label>
+        <label><input type="checkbox" id="section"> <span data-i18n="c_section">Section (cut at the optical axes)</span></label>
+        <label><input type="checkbox" id="dims" checked> <span data-i18n="c_dims">Dimensions</span></label>
+        <label class="row"><span data-i18n="c_explode">Explode</span> <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
       </div>
       <div id="legend">
-        <span class="b drawing">from vendor drawing</span>
-        <span class="b approx">approximate (not in drawing)</span>
-        <span class="b assumed">assumed</span>
+        <span class="b drawing" data-i18n="l_drawing">from vendor drawing</span>
+        <span class="b approx" data-i18n="l_approx">approximate (not in drawing)</span>
+        <span class="b assumed" data-i18n="l_assumed">assumed</span>
       </div>
       <div id="info" class="hidden"></div>
       <div id="keynums"></div>
       <div id="list"></div>
-      <p class="foot">No vendor CAD files were used: every part is drawn from numbers on the vendor drawings and spec pages, then checked for overlaps (see Checks). Units mm.</p>
+      <p class="foot" data-i18n="foot">No vendor CAD files were used: every part is drawn from numbers on the vendor drawings and spec pages, then checked for overlaps (see Checks). Units mm.</p>
     </div>
   </aside>
 </div>

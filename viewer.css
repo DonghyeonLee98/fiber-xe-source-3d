@@ -1,12 +1,19 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1d2228; background: #eef0f2; }
-#banner { background: #fff4d6; border-bottom: 1px solid #e3c770; padding: 6px 12px; font-size: 13px; font-weight: 600; }
-#app { display: flex; height: calc(100% - 31px); }
+html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Helvetica, Arial, sans-serif; color: #1d2228; background: #eef0f2; }
+body { display: flex; flex-direction: column; }
+html[lang="ko"] body { word-break: keep-all; overflow-wrap: anywhere; }
+#banner { background: #fff4d6; border-bottom: 1px solid #e3c770; padding: 6px 12px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+#banner > span:first-child { flex: 1; min-width: 0; }
+#langs { display: flex; gap: 4px; flex: none; }
+#langs button { background: #fff; border: 1px solid #c9b46a; border-radius: 4px; padding: 2px 8px; font-size: 12px; cursor: pointer; font-family: inherit; }
+#langs button.on { background: #3b4a5c; border-color: #3b4a5c; color: #fff; }
+#app { display: flex; flex: 1; min-height: 0; }
 #view { position: relative; flex: 1; min-width: 0; }
 #c { width: 100%; height: 100%; display: block; }
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dl { position: absolute; transform: translate(-50%, -50%); background: rgba(255,255,255,0.88); border: 1px solid #9aa3ad; border-radius: 3px; padding: 1px 5px; font-size: 11px; white-space: nowrap; }
 #views { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+#views button { font-family: inherit; }
 #views button, #toggleSide { background: #fff; border: 1px solid #b9c0c8; border-radius: 4px; padding: 4px 9px; font-size: 12px; cursor: pointer; }
 #views button:hover { background: #e8eef6; }
 #loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 14px; color: #555; }

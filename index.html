@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiber-coupled Xe light source - assembled 3D layout</title>
+<meta name="description" content="Assembled 3D layout of a 300 W Xe arc lamp coupled into a glass fiber bundle and re-imaged to a 15 mm spot, with a 940 nm LED arm. Modelled from vendor drawing dimensions.">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<div id="banner">Calculated layout, not yet built or measured. Dimensions from vendor drawings where marked; the rest is approximate or assumed.</div>
+<div id="app">
+  <div id="view"><canvas id="c"></canvas><div id="labels"></div>
+    <div id="views">
+      <button data-view="overview">Overview</button>
+      <button data-view="top">Top</button>
+      <button data-view="source">Lamp side</button>
+      <button data-view="exit">Exit + sample</button>
+    </div>
+    <div id="loading">Loading model...</div>
+  </div>
+  <aside id="side">
+    <button id="toggleSide" aria-label="toggle panel">Parts</button>
+    <div id="sideBody">
+      <h1>Fiber-coupled Xe light source</h1>
+      <p class="sub">Newport 66984-300XF-R1 (66902 housing, 6258 lamp) &rarr; 62020 + 81094 AM1.5G &rarr; 77776 &rarr; 77527 glass bundle (1829 mm) &rarr; Thorlabs AD11F + SM1L15 + ACL25416U-A &rarr; 15 mm spot. 940 nm boost: M940L3 &rarr; M107L02 &rarr; ACL25416U-B at 30&deg;.</p>
+      <div class="ctrl">
+        <label><input type="checkbox" id="beamXe" checked> Xe light path</label>
+        <label><input type="checkbox" id="beam940" checked> 940 nm path</label>
+        <label><input type="checkbox" id="section"> Section (cut at the optical axes)</label>
+        <label><input type="checkbox" id="dims" checked> Dimensions</label>
+        <label class="row">Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
+      </div>
+      <div id="legend">
+        <span class="b drawing">from vendor drawing</span>
+        <span class="b approx">approximate (not in drawing)</span>
+        <span class="b assumed">assumed</span>
+      </div>
+      <div id="info" class="hidden"></div>
+      <div id="keynums"></div>
+      <div id="list"></div>
+      <p class="foot">No vendor CAD files were used: every part is drawn from numbers on the vendor drawings and spec pages, then checked for overlaps (see Checks). Units mm.</p>
+    </div>
+  </aside>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>
